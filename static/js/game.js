@@ -24,6 +24,42 @@ function setupInputHandlers() {
     });
 }
 
+function setupMinimapDragHandlers() {
+    const minimap = document.getElementById('minimap');
+    let isDragging = false;
+    let dragOffset = { x: 0, y: 0 };
+    
+    minimap.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        const rect = minimap.getBoundingClientRect();
+        dragOffset.x = e.clientX - rect.left;
+        dragOffset.y = e.clientY - rect.top;
+        minimap.style.cursor = 'grabbing';
+        e.stopPropagation();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+            const newLeft = e.clientX - dragOffset.x;
+            const newTop = e.clientY - dragOffset.y;
+            
+            minimap.style.left = `${newLeft}px`;
+            minimap.style.bottom = 'auto';
+            minimap.style.top = `${newTop}px`;
+            minimap.style.right = 'auto';
+        }
+    });
+    
+    document.addEventListener('mouseup', () => {
+        if (isDragging) {
+            isDragging = false;
+            minimap.style.cursor = 'grab';
+        }
+    });
+    
+    minimap.style.cursor = 'grab';
+}
+
 function checkCollisions() {
     handleFoodCollisions();
     handlePlayerAICollisions();
@@ -85,6 +121,9 @@ async function initGame() {
         
         setupInputHandlers();
         console.log('Input handlers set up');
+        
+        setupMinimapDragHandlers();
+        console.log('Minimap drag handlers set up');
         
         initEntities();
         console.log('Entities initialized');
